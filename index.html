@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hotel · Drag & Drop + Match</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: linear-gradient(145deg, #1b3a4b 0%, #0f2632 100%);
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .game-box {
+            max-width: 1000px;
+            width: 100%;
+            background: #FEF7E6;
+            border-radius: 56px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5);
+            padding: 28px 24px 32px;
+            border: 1px solid #DDD0B0;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.1rem;
+            margin: 0 0 6px 0;
+            color: #2C5A3B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        h1 span {
+            background: #FFD966;
+            font-size: 1rem;
+            padding: 4px 16px;
+            border-radius: 60px;
+            color: #3b2a1f;
+        }
+        .sub {
+            text-align: center;
+            color: #5F4C2B;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-weight: 500;
+        }
+        .task-box {
+            background: #FFFCF2;
+            border-radius: 48px;
+            padding: 24px;
+            border: 2px solid #E3D6B5;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+            min-height: 300px;
+        }
+        .problem-label {
+            font-weight: 700;
+            color: #1F4B3A;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            border-bottom: 1px dashed #DDCAA5;
+            padding-bottom: 6px;
+        }
+        .pool {
+            background: #F5EDDC;
+            border-radius: 32px;
+            padding: 16px;
+            min-height: 70px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .dropzone {
+            background: #E7DDC4;
+            border-radius: 32px;
+            padding: 16px;
+            min-height: 60px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            border: 2px dashed #B8A77A;
+            transition: 0.1s;
+        }
+        .dropzone.drag-over {
+            background: #D4D0B0;
+            border-color: #7F8C5E;
+        }
+        .chip {
+            background: #E7DFCB;
+            border: 2px solid #C7B481;
+            border-radius: 60px;
+            padding: 10px 22px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #2A3A2A;
+            cursor: grab;
+            transition: 0.1s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        .chip:active {
+            cursor: grabbing;
+        }
+        .chip:hover {
+            background: #FCF3E0;
+            transform: scale(0.97);
+        }
+        .chip.correct {
+            background: #C8E6B5;
+            border-color: #2E7D32;
+        }
+        .chip.wrong {
+            background: #F4C3A2;
+            border-color: #BF5B2C;
+        }
+        .feedback {
+            padding: 12px 16px;
+            border-radius: 40px;
+            margin: 12px 0 8px;
+            font-weight: 500;
+            text-align: center;
+        }
+        .fb-correct {
+            background: #DAEFD0;
+            border-left: 8px solid #2C7A47;
+            color: #1A4A2A;
+        }
+        .fb-wrong {
+            background: #F8E1D4;
+            border-left: 8px solid #C25B2C;
+            color: #792E0E;
+        }
+        .fb-neutral {
+            background: #F0E8D6;
+            border-left: 8px solid #B89E5E;
+            color: #4D3C1F;
+        }
+        .score-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #E7DDC4;
+            border-radius: 60px;
+            padding: 10px 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+        .reset-btn {
+            background: #FFB445;
+            border: none;
+            border-radius: 60px;
+            padding: 10px 24px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #A45D26;
+            transition: 0.08s;
+        }
+        .reset-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #A45D26;
+        }
+        .btn-check {
+            background: #4E6E3B;
+            border: none;
+            border-radius: 60px;
+            padding: 10px 24px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        .btn-check:hover {
+            background: #3F5A2E;
+        }
+        .match-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin: 12px 0;
+        }
+        .match-col {
+            flex: 1 1 250px;
+            background: #FAF3E0;
+            border-radius: 32px;
+            padding: 16px;
+            min-height: 200px;
+        }
+        .match-item {
+            background: #E7DFCB;
+            border: 2px solid #C7B481;
+            border-radius: 60px;
+            padding: 10px 18px;
+            margin: 8px 0;
+            font-weight: 500;
+            font-size: 0.95rem;
+            text-align: center;
+            cursor: grab;
+            transition: 0.1s;
+        }
+        .match-item:active {
+            cursor: grabbing;
+        }
+        .match-item.droppable {
+            border: 2px dashed #B8A77A;
+            background: #E7DDC4;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: default;
+        }
+        .match-item.droppable.drag-over {
+            background: #D4D0B0;
+            border-color: #7F8C5E;
+        }
+        .match-item.correct-match {
+            background: #C8E6B5;
+            border-color: #2E7D32;
+        }
+        .match-item.wrong-match {
+            background: #F4C3A2;
+            border-color: #BF5B2C;
+        }
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #9A855A;
+            margin-top: 22px;
+        }
+        @media (max-width: 600px) {
+            .game-box { padding: 18px 12px; }
+            .chip { font-size: 0.85rem; padding: 8px 14px; }
+            .match-col { flex: 1 1 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-box" id="app">
+    <h1>🏨 HOTEL COMPLAINTS <span>drag & drop + match</span></h1>
+    <div class="sub" id="phaseLabel">Phase 1: build the complaint</div>
+
+    <div id="taskContainer"></div>
+
+    <div class="score-area">
+        <span>⭐ Score: <span id="scoreDisplay">0</span> / <span id="totalDisplay">10</span></span>
+        <button class="reset-btn" id="resetGame">🔄 new game</button>
+    </div>
+    <div class="footer">💬 drag & drop, then press CHECK</div>
+</div>
+
+<script>
+    // ---------- DIALOGS (5) ----------
+    const DIALOGS = [
+        {
+            problem: "mold in the shower",
+            correctOrder: ["Excuse me,", "I’m afraid", "there is mold", "in the shower.", "It’s all black."]
+        },
+        {
+            problem: "no hot water",
+            correctOrder: ["I’m sorry, but", "there is", "no hot water", "in my room."]
+        },
+        {
+            problem: "dirty towels",
+            correctOrder: ["Excuse me,", "I’m afraid", "the towels", "are not clean."]
+        },
+        {
+            problem: "bad smell",
+            correctOrder: ["I’m sorry, but", "there is", "a bad smell", "in my room."]
+        },
+        {
+            problem: "broken Wi-Fi",
+            correctOrder: ["Excuse me,", "I’m afraid", "the Wi‑Fi", "is very weak."]
+        }
+    ];
+
+    // ---------- MATCH PAIRS ----------
+    const MATCH_PAIRS = [
+        { complaint: "There is mold in the shower.", request: "Can you send a maid to clean it?" },
+        { complaint: "The room is dusty.", request: "Can you send someone to clean it?" },
+        { complaint: "The Wi‑Fi is very weak.", request: "Can you check the router, please?" },
+        { complaint: "The neighbours are very noisy.", request: "Can I change my room, please?" },
+        { complaint: "There is an extra charge on my bill.", request: "Can you correct my bill, please?" }
+    ];
+
+    let currentPhase = 'build'; // 'build' or 'match'
+    let currentDialogIndex = 0;
+    let matchIndex = 0;
+    let score = 0;
+    let totalQ = DIALOGS.length + MATCH_PAIRS.length;
+    let answered = false;
+
+    const container = document.getElementById('taskContainer');
+    const phaseLabel = document.getElementById('phaseLabel');
+    const scoreSpan = document.getElementById('scoreDisplay');
+    const totalSpan = document.getElementById('totalDisplay');
+    const resetBtn = document.getElementById('resetGame');
+    totalSpan.innerText = totalQ;
+
+    let draggedChip = null;
+    let matchDragged = null;
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // ---------- RENDER BUILD PHASE ----------
+    function renderBuild() {
+        phaseLabel.innerText = `Phase 1: build the complaint (${currentDialogIndex+1}/${DIALOGS.length})`;
+        if (currentDialogIndex >= DIALOGS.length) {
+            startMatchPhase();
+            return;
+        }
+        const q = DIALOGS[currentDialogIndex];
+        const correct = q.correctOrder;
+        let pool = [...correct];
+        shuffle(pool);
+        let dropzoneItems = [];
+
+        const html = `
+            <div class="task-box">
+                <div class="problem-label">📌 Problem: <strong>${q.problem}</strong></div>
+                <div style="margin-bottom: 6px; font-weight:500;">👇 Drag phrases into the correct order:</div>
+                <div class="pool" id="poolArea"></div>
+                <div class="dropzone" id="dropZone"></div>
+                <div style="display:flex; gap:12px; justify-content:center; margin-top:14px;">
+                    <button class="btn-check" id="checkBtn">✅ CHECK ORDER</button>
+                    <button class="reset-btn" id="skipBtn" style="background:#CFA668;">⏭ skip</button>
+                </div>
+                <div id="feedbackArea" style="min-height:70px;"></div>
+            </div>
+        `;
+        container.innerHTML = html;
+
+        const poolDiv = document.getElementById('poolArea');
+        const dropDiv = document.getElementById('dropZone');
+        const checkBtn = document.getElementById('checkBtn');
+        const skipBtn = document.getElementById('skipBtn');
+        dropzoneItems = [];
+        renderChips(poolDiv, pool, 'pool');
+        renderDropzone(dropDiv, dropzoneItems);
+
+        attachBuildEvents(poolDiv, dropDiv, pool, dropzoneItems, correct, checkBtn, skipBtn);
+    }
+
+    function renderChips(container, items, source) {
+        container.innerHTML = '';
+        items.forEach(text => {
+            const chip = document.createElement('div');
+            chip.className = 'chip';
+            chip.textContent = text;
+            chip.setAttribute('draggable', 'true');
+            chip.setAttribute('data-source', source);
+            container.appendChild(chip);
+        });
+    }
+
+    function renderDropzone(container, items) {
+        container.innerHTML = '';
+        if (items.length === 0) {
+            const placeholder = document.createElement('div');
+            placeholder.style.color = '#8F7F5A';
+            placeholder.style.fontSize = '0.9rem';
+            placeholder.style.fontStyle = 'italic';
+            placeholder.textContent = '⬅️ drag phrases here';
+            container.appendChild(placeholder);
+        } else {
+            items.forEach(text => {
+                const chip = document.createElement('div');
+                chip.className = 'chip';
+                chip.textContent = text;
+                chip.setAttribute('draggable', 'true');
+                chip.setAttribute('data-source', 'drop');
+                container.appendChild(chip);
+            });
+        }
+    }
+
+    function attachBuildEvents(poolDiv, dropDiv, pool, dropzoneItems, correct, checkBtn, skipBtn) {
+        let localPool = pool;
+        let localDrop = dropzoneItems;
+
+        function attachDragEvents() {
+            document.querySelectorAll('.chip[data-source="pool"]').forEach(ch => {
+                ch.addEventListener('dragstart', (e) => { if (answered) { e.preventDefault(); return false; } draggedChip = ch; ch.style.opacity = '0.5'; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
+                ch.addEventListener('dragend', (e) => { ch.style.opacity = '1'; });
+            });
+            document.querySelectorAll('.chip[data-source="drop"]').forEach(ch => {
+                ch.addEventListener('dragstart', (e) => { if (answered) { e.preventDefault(); return false; } draggedChip = ch; ch.style.opacity = '0.5'; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
+                ch.addEventListener('dragend', (e) => { ch.style.opacity = '1'; });
+            });
+        }
+
+        dropDiv.addEventListener('dragover', (e) => { e.preventDefault(); dropDiv.classList.add('drag-over'); });
+        dropDiv.addEventListener('dragleave', () => { dropDiv.classList.remove('drag-over'); });
+        dropDiv.addEventListener('drop', (e) => {
+            e.preventDefault(); dropDiv.classList.remove('drag-over');
+            if (answered || !draggedChip) return;
+            const src = draggedChip.getAttribute('data-source');
+            const text = draggedChip.textContent;
+            if (src === 'pool') {
+                const idx = localPool.indexOf(text); if (idx !== -1) localPool.splice(idx, 1);
+                localDrop.push(text);
+            } else if (src === 'drop') {
+                const idx = localDrop.indexOf(text); if (idx !== -1) localDrop.splice(idx, 1);
+                localPool.push(text);
+            }
+            renderChips(poolDiv, localPool, 'pool');
+            renderDropzone(dropDiv, localDrop);
+            attachDragEvents();
+            draggedChip = null;
+        });
+
+        poolDiv.addEventListener('dragover', (e) => { e.preventDefault(); poolDiv.style.background = '#E6DCC8'; });
+        poolDiv.addEventListener('dragleave', () => { poolDiv.style.background = '#F5EDDC'; });
+        poolDiv.addEventListener('drop', (e) => {
+            e.preventDefault(); poolDiv.style.background = '#F5EDDC';
+            if (answered || !draggedChip) return;
+            const src = draggedChip.getAttribute('data-source');
+            const text = draggedChip.textContent;
+            if (src === 'drop') {
+                const idx = localDrop.indexOf(text); if (idx !== -1) localDrop.splice(idx, 1);
+                localPool.push(text);
+                renderChips(poolDiv, localPool, 'pool');
+                renderDropzone(dropDiv, localDrop);
+                attachDragEvents();
+                draggedChip = null;
+            }
+        });
+
+        checkBtn.addEventListener('click', () => {
+            if (answered) return;
+            const userOrder = localDrop;
+            const isCorrect = userOrder.length === correct.length && userOrder.every((item, idx) => item === correct[idx]);
+            const feedbackDiv = document.getElementById('feedbackArea');
+            answered = true;
+            document.querySelectorAll('.chip').forEach(ch => ch.draggable = false);
+            if (isCorrect) { score++; feedbackDiv.innerHTML = `<div class="feedback fb-correct">✅ Perfect! “${userOrder.join(' ')}”</div>`; } else { feedbackDiv.innerHTML = `<div class="feedback fb-wrong">❌ Correct: “${correct.join(' ')}”</div>`; }
+            scoreSpan.innerText = score;
+            setTimeout(() => { currentDialogIndex++; answered = false; renderBuild(); }, 2500);
+        });
+
+        skipBtn.addEventListener('click', () => {
+            if (answered) return;
+            answered = true;
+            document.querySelectorAll('.chip').forEach(ch => ch.draggable = false);
+            const feedbackDiv = document.getElementById('feedbackArea');
+            feedbackDiv.innerHTML = `<div class="feedback fb-neutral">⏭ Skipped. Correct: “${correct.join(' ')}”</div>`;
+            setTimeout(() => { currentDialogIndex++; answered = false; renderBuild(); }, 2000);
+        });
+
+        attachDragEvents();
+    }
+
+    // ---------- MATCH PHASE ----------
+    function startMatchPhase() {
+        phaseLabel.innerText = 'Phase 2: match complaint with request';
+        currentPhase = 'match';
+        // shuffle requests for matching
+        let requests = MATCH_PAIRS.map(p => p.request);
+        shuffle(requests);
+        let complaints = MATCH_PAIRS.map(p => p.complaint);
+        // we will render complaints as fixed, requests as draggable
+        // each complaint has a dropzone below it
+        let html = `<div class="task-box"><div class="problem-label">🔗 Match each complaint with the right request</div><div class="match-grid">`;
+        complaints.forEach((comp, idx) => {
+            html += `
+                <div class="match-col">
+                    <div style="font-weight:600; margin-bottom:8px;">${comp}</div>
+                    <div class="match-item droppable" data-complaint="${comp}" id="drop-${idx}">⬅️ drop request here</div>
+                </div>
+            `;
+        });
+        html += `<div class="match-col" style="flex: 0 1 220px;"><div style="font-weight:600; margin-bottom:8px;">📦 Requests</div>`;
+        requests.forEach(req => {
+            html += `<div class="match-item" draggable="true" data-request="${req}">${req}</div>`;
+        });
+        html += `</div></div><div id="matchFeedback" style="min-height:60px;"></div>
+                <button class="btn-check" id="matchCheckBtn">✅ CHECK MATCH</button>
+                </div>`;
+        container.innerHTML = html;
+
+        // attach drag events for requests
+        const items = document.querySelectorAll('.match-item[draggable="true"]');
+        items.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                matchDragged = item;
+                item.style.opacity = '0.5';
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', item.getAttribute('data-request'));
+            });
+            item.addEventListener('dragend', () => { item.style.opacity = '1'; });
+        });
+
+        // drop zones
+        const drops = document.querySelectorAll('.droppable');
+        drops.forEach(drop => {
+            drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag-over'); });
+            drop.addEventListener('dragleave', () => { drop.classList.remove('drag-over'); });
+            drop.addEventListener('drop', (e) => {
+                e.preventDefault(); drop.classList.remove('drag-over');
+                if (!matchDragged) return;
+                const reqText = matchDragged.getAttribute('data-request');
+                const comp = drop.getAttribute('data-complaint');
+                // if already has child, remove it
+                if (drop.children.length > 0) {
+                    // move back to requests column
+                    const oldChild = drop.children[0];
+                    const reqCol = document.querySelector('.match-col:last-child');
+                    const newChip = document.createElement('div');
+                    newChip.className = 'match-item';
+                    newChip.setAttribute('draggable', 'true');
+                    newChip.setAttribute('data-request', oldChild.textContent);
+                    newChip.textContent = oldChild.textContent;
+                    reqCol.appendChild(newChip);
+                    // reattach drag events
+                    newChip.addEventListener('dragstart', (ev) => { matchDragged = newChip; newChip.style.opacity = '0.5'; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', newChip.getAttribute('data-request')); });
+                    newChip.addEventListener('dragend', () => { newChip.style.opacity = '1'; });
+                }
+                // add the dragged request to drop
+                drop.innerHTML = '';
+                const chip = document.createElement('div');
+                chip.className = 'match-item';
+                chip.style.cursor = 'default';
+                chip.textContent = reqText;
+                chip.setAttribute('data-request', reqText);
+                drop.appendChild(chip);
+                // remove from requests column
+                matchDragged.remove();
+                matchDragged = null;
+            });
+        });
+
+        document.getElementById('matchCheckBtn').addEventListener('click', () => {
+            if (answered) return;
+            let correctCount = 0;
+            let total = MATCH_PAIRS.length;
+            const drops = document.querySelectorAll('.droppable');
+            drops.forEach(drop => {
+                const comp = drop.getAttribute('data-complaint');
+                const req = drop.children.length > 0 ? drop.children[0].textContent : '';
+                const pair = MATCH_PAIRS.find(p => p.complaint === comp);
+                if (pair && pair.request === req) {
+                    correctCount++;
+                    drop.style.background = '#DAEFD0';
+                } else {
+                    drop.style.background = '#F8E1D4';
+                }
+            });
+            answered = true;
+            const feedback = document.getElementById('matchFeedback');
+            if (correctCount === total) {
+                score += total;
+                feedback.innerHTML = `<div class="feedback fb-correct">✅ Perfect! All matches correct! 🎉</div>`;
+            } else {
+                score += correctCount;
+                feedback.innerHTML = `<div class="feedback fb-wrong">❌ ${correctCount}/${total} correct. Try again!</div>`;
+            }
+            scoreSpan.innerText = score;
+            // mark final
+            setTimeout(() => {
+                showFinalScreen();
+            }, 3000);
+        });
+    }
+
+    function showFinalScreen() {
+        container.innerHTML = `
+            <div class="task-box" style="text-align:center; padding: 32px 16px;">
+                <div style="font-size: 3.5rem;">🎉</div>
+                <h2 style="color:#2C5A3B;">All done!</h2>
+                <p style="font-size:1.4rem; font-weight:bold;">⭐ ${score} / ${totalQ}</p>
+                <p>${score === totalQ ? '🏆 Perfect! You know how to complain politely.' : 'Good job! Keep practising.'}</p>
+                <button class="reset-btn" style="margin-top:20px;" id="resetFromFinish">🔄 play again</button>
+            </div>
+        `;
+        document.getElementById('resetFromFinish').addEventListener('click', resetGame);
+    }
+
+    function resetGame() {
+        currentDialogIndex = 0;
+        matchIndex = 0;
+        score = 0;
+        answered = false;
+        currentPhase = 'build';
+        scoreSpan.innerText = score;
+        shuffle(DIALOGS);
+        shuffle(MATCH_PAIRS);
+        renderBuild();
+    }
+
+    resetBtn.addEventListener('click', resetGame);
+    // start
+    shuffle(DIALOGS);
+    shuffle(MATCH_PAIRS);
+    renderBuild();
+</script>
+</body>
+</html>
